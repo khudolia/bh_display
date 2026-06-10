@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stuttgart Live Monitor</title>
+    <style>
+        :root {
+            --bg-color: #0c0c0c;
+            --panel-bg: #161616;
+            --text-main: #f0a500;
+            --text-muted: #666;
+            --danger: #ff3e3e;
+            --border-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: white;
+            margin: 0;
+            padding: 15px;
+            height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .board {
+            width: 100%;
+            flex-grow: 1;
+            background: var(--panel-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px; flex-shrink: 0;
+        }
+
+        /* Styling the new live clock */
+        .live-clock {
+            margin: 0;
+            font-family: monospace;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            color: var(--text-main);
+        }
+
+        .status-info { text-align: right; font-family: monospace; }
+
+        #container {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .station-section {
+            background: #111;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .station-name {
+            font-size: 1.1rem; color: #aaa; margin-bottom: 10px;
+            text-transform: uppercase; letter-spacing: 1px; flex-shrink: 0;
+        }
+
+        .departure-row {
+            display: grid; grid-template-columns: 110px 60px 1fr 100px;
+            gap: 10px; padding: 10px 0; border-bottom: 1px solid #222;
+            align-items: center;
+        }
+
+        .departure-row:last-child { border-bottom: none; }
+
+        .header-row {
+            color: var(--text-muted); font-size: 0.8rem; font-weight: bold;
+            border-bottom: 2px solid #333; padding-bottom: 5px; flex-shrink: 0;
+        }
+
+        .time-box { display: flex; align-items: center; gap: 8px; font-family: monospace; font-size: 1.1rem; }
+        .planned-time { color: white; }
+        .actual-time { color: var(--danger); font-weight: bold; }
+
+        .line-badge {
+            padding: 4px 6px; border-radius: 4px; font-weight: bold;
+            text-align: center; font-size: 0.85rem; color: white;
+            min-width: 40px; display: inline-block;
+        }
+        .line-s1, .line-s11 { background-color: #008d4f; }
+        .line-s2 { background-color: #e30613; }
+        .line-s3 { background-color: #f39200; }
+        .line-u { background-color: #00509b; }
+        .line-bus { background-color: #fff; color: #000; }
+        .line-other { background-color: #444; }
+
+        .cancelled { text-decoration: line-through; color: var(--danger) !important; }
+
+        .departures-list {
+            flex-grow: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="board">
+        <div class="header">
+            <h2 id="live-clock" class="live-clock">00:00:00</h2>
+            <div class="status-info">
+                <div id="last-updated">Last fetch: --:--:--</div>
+                <div id="countdown" style="color: #f0a500;">Next update in: 60s</div>
+            </div>
+        </div>
+        <div id="container"></div>
+    </div>
+
+    <script>
+        let countdownValue = 60;
+
+        function getLineClass(line) {
+            const l = line.toUpperCase();
+            if (l === 'S1' || l === 'S11') return 'line-s1';
+            if (l === 'S2') return 'line-s2';
+            if (l === 'S3') return 'line-s3';
+            if (l.startsWith('U')) return 'line-u';
+            if (isNaN(l) === false || l.includes('BUS') || l.startsWith('X') || l.length >= 3) return 'line-bus';
+            return 'line-other';
+        }
+
+        async function updateData() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/departures');
+
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                const data = await response.json();
+                document.getElementById('last-updated').innerText = `Last fetch: ${data.fetch_time}`;
+                document.getElementById('last-updated').style.color = "white";
+                render(data.stations);
+            } catch (e) {
+                console.error("Connection failed: ", e);
+                document.getElementById('last-updated').innerText = "⚠️ SERVER OFFLINE";
+                document.getElementById('last-updated').style.color = "red";
+                document.getElementById('container').innerHTML = '<div style="width:100%; grid-column: span 2; padding:20px; color:red; text-align:center;">Cannot connect to Python Backend. Is manager.py running?</div>';
+            }
+        }
+
+        function render(stations) {
+            const container = document.getElementById('container');
+            container.innerHTML = '';
+
+            stations.forEach(station => {
+                const hasDepartures = station.departures && station.departures.length > 0;
+
+                let html = `
+                    <div class="station-section">
+                        <div class="station-name">${station.name}</div>
+                        <div class="departure-row header-row">
+                            <span>DEPARTURE</span><span>LINE</span><span>DESTINATION</span><span>STATUS</span>
+                        </div>
+                        <div class="departures-list">
+                `;
+
+                if (hasDepartures) {
+                    html += station.departures.map(dep => {
+                        const isDelayed = dep.delay > 0;
+                        const lineClass = getLineClass(dep.line);
+
+                        return `
+                            <div class="departure-row">
+                                <div class="time-box">
+                                    <span class="planned-time ${dep.cancelled ? 'cancelled' : ''}">${dep.planned}</span>
+                                    ${isDelayed && !dep.cancelled ? `<span class="actual-time">${dep.actual}</span>` : ''}
+                                </div>
+                                <div><span class="line-badge ${lineClass}">${dep.line}</span></div>
+                                <div style="font-weight:500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${dep.direction}</div>
+                                <div style="font-size: 0.9rem">
+                                    ${dep.cancelled ? '<span class="actual-time">CANCELLED</span>' :
+                                      (isDelayed ? `<span class="actual-time">+${dep.delay} min</span>` : '<span style="color:#00ff00">On Time</span>')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    html += `<div style="padding: 20px 10px; color: #666; font-style: italic; text-align: center;">No upcoming departures</div>`;
+                }
+
+                html += `</div></div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        // Consolidated 1-Second Master Timer
+        setInterval(() => {
+            // 1. Update the Clock
+            const now = new Date();
+            // Formats to "14:02:54" (German 24-hour style)
+            document.getElementById('live-clock').innerText = now.toLocaleTimeString('de-DE');
+
+            // 2. Handle the Countdown
+            countdownValue--;
+            if (countdownValue <= 0) {
+                document.getElementById('countdown').innerText = `Updating...`;
+                countdownValue = 60;
+                updateData();
+            } else {
+                document.getElementById('countdown').innerText = `Next update in: ${countdownValue}s`;
+            }
+        }, 1000);
+
+        // Initial load (manually trigger the clock once so we don't wait 1 sec to see it)
+        document.getElementById('live-clock').innerText = new Date().toLocaleTimeString('de-DE');
+        updateData();
+    </script>
+</body>
+</html>

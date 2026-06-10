@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bauhäusle Summer Party Lineup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Rye&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #050505;
+            --gold: #e5ce9a;
+            --gold-dim: rgba(229, 206, 154, 0.2);
+            --accent-teal: #00b294;
+            --accent-purple: #7b1fa2;
+            --accent-orange: #ff5722;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            color: var(--gold);
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(0, 178, 148, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(123, 31, 162, 0.05) 0%, transparent 40%);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .header h1 {
+            font-family: 'Rye', serif;
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin: 0;
+            line-height: 1.1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .schedule-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--gold);
+            outline: 1px solid var(--gold);
+            outline-offset: -8px;
+            padding: 8px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        /* Top Headers for Stages */
+        .stage-headers {
+            display: flex;
+            background: #050505;
+            border-bottom: 2px solid var(--gold);
+            flex-shrink: 0;
+            padding-top: 10px;
+            z-index: 10;
+        }
+
+        .corner-blank {
+            width: 80px;
+            border-right: 1px solid var(--gold-dim);
+        }
+
+        .stage-title {
+            flex: 1;
+            text-align: center;
+            font-weight: 600;
+            padding: 15px 0;
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-right: 1px solid var(--gold-dim);
+        }
+
+        .stage-title:last-child {
+            border-right: none;
+        }
+
+        /* The scrollable area for the schedule */
+        .schedule-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+
+            /* HIDE SCROLLBAR FOR FIREFOX, IE & EDGE */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        /* HIDE SCROLLBAR FOR CHROME, SAFARI & OPERA */
+        .schedule-scroll-area::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Main Schedule Grid Area */
+        .schedule-body {
+            display: flex;
+            position: relative;
+            height: 1200px; /* 10 hours. 1 Hour = 120px */
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent,
+                transparent 119px,
+                var(--gold-dim) 119px,
+                var(--gold-dim) 120px
+            );
+        }
+
+        /* Time Axis on the Left */
+        .time-axis {
+            width: 80px;
+            border-right: 1px solid var(--gold-dim);
+            position: relative;
+        }
+
+        .time-label {
+            position: absolute;
+            right: 15px;
+            font-size: 1.1rem;
+            color: var(--gold);
+            transform: translateY(-50%);
+            font-style: italic;
+        }
+
+        /* Stage Columns */
+        .stage-column {
+            flex: 1;
+            position: relative;
+            border-right: 1px solid var(--gold-dim);
+        }
+
+        .stage-column:last-child {
+            border-right: none;
+        }
+
+        /* Event Blocks */
+        .event {
+            position: absolute;
+            left: 5%;
+            width: 90%;
+            padding: 15px;
+            background-color: rgba(10, 10, 10, 0.95);
+            color: var(--gold);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            border: 1px solid var(--gold-dim);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .event:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(229, 206, 154, 0.1);
+            z-index: 5;
+        }
+
+        /* Accent Colors */
+        .accent-garten { border-left: 4px solid var(--accent-teal); }
+        .accent-mainstream { border-left: 4px solid var(--accent-purple); }
+        .accent-techno { border-left: 4px solid var(--accent-orange); }
+
+        .event-time {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            font-style: italic;
+            opacity: 0.8;
+        }
+
+        .event-name {
+            font-size: 1.3rem;
+            line-height: 1.2;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* Current Time Line */
+        #current-time-line {
+            position: absolute;
+            left: 80px;
+            right: 0;
+            height: 2px;
+            background-color: #ff3333;
+            z-index: 20;
+            pointer-events: none;
+            display: none;
+            box-shadow: 0 0 10px rgba(255, 51, 51, 0.8);
+            transition: top 1s linear; /* Smooth visual transition when it moves */
+        }
+
+        #current-time-line::before {
+            content: "NOW";
+            position: absolute;
+            left: -45px;
+            top: -12px;
+            background: transparent;
+            color: #ff3333;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px rgba(0,0,0,1);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="subtitle">Bauhäusle Summer Party</div>
+        <h1>Evening Program</h1>
+    </div>
+
+    <div class="schedule-container">
+
+        <div class="stage-headers">
+            <div class="corner-blank"></div>
+            <div class="stage-title">Garten</div>
+            <div class="stage-title">Mainstream Floor</div>
+            <div class="stage-title">Techno Floor</div>
+        </div>
+
+        <div class="schedule-scroll-area" id="scroll-area">
+            <div class="schedule-body">
+
+                <div id="current-time-line"></div>
+
+                <div class="time-axis" id="time-axis"></div>
+
+                <div class="stage-column">
+                    <div class="event accent-garten" style="top: 60px; height: 150px;">
+                        <div class="event-time">18:30 - 19:45</div>
+                        <div class="event-name">Bauhäusle Band</div>
+                    </div>
+                    <div class="event accent-garten" style="top: 210px; height: 150px;">
+                        <div class="event-time">19:45 - 21:00</div>
+                        <div class="event-name">Alan Wünsche</div>
+                    </div>
+                    <div class="event accent-garten" style="top: 360px; height: 180px;">
+                        <div class="event-time">21:00 - End</div>
+                        <div class="event-name">Schimmelgefahr</div>
+                    </div>
+                </div>
+
+                <div class="stage-column">
+                    <div class="event accent-mainstream" style="top: 660px; height: 150px;">
+                        <div class="event-time">23:30 - 00:45</div>
+                        <div class="event-name">Jonny Angel und die Supersoaker</div>
+                    </div>
+                    <div class="event accent-mainstream" style="top: 810px; height: 180px;">
+                        <div class="event-time">00:45 - End</div>
+                        <div class="event-name">Saxy Chicken und DJ-Fresh</div>
+                    </div>
+                </div>
+
+                <div class="stage-column">
+                    <div class="event accent-techno" style="top: 600px; height: 180px;">
+                        <div class="event-time">23:00 - 00:30</div>
+                        <div class="event-name">Raphi</div>
+                    </div>
+                    <div class="event accent-techno" style="top: 780px; height: 180px;">
+                        <div class="event-time">00:30 - 02:00</div>
+                        <div class="event-name">Jones</div>
+                    </div>
+                    <div class="event accent-techno" style="top: 960px; height: 180px;">
+                        <div class="event-time">02:00 - End</div>
+                        <div class="event-name">Mika B2B Miom</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate Time Axis Labels
+        const timeAxis = document.getElementById('time-axis');
+        const startHour = 18;
+        const totalHours = 10;
+        const pixelsPerHour = 120;
+
+        for (let i = 0; i <= totalHours; i++) {
+            let hourStr = (startHour + i) % 24;
+            hourStr = hourStr < 10 ? '0' + hourStr + ':00' : hourStr + ':00';
+
+            const label = document.createElement('div');
+            label.className = 'time-label';
+            label.style.top = (i * pixelsPerHour) + 'px';
+            label.innerText = hourStr;
+            timeAxis.appendChild(label);
+        }
+
+        // Logic for the "Current Time" Line & Auto-scrolling
+        function updateTimeLine() {
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+
+            hours = 24;
+            minutes = 35;
+
+            // Shift hours past midnight for schedule logic
+            if (hours >= 0 && hours <= 5) {
+                hours += 24;
+            }
+
+
+
+            const scheduleStartHour = 18;
+            const scheduleEndHour = 28;
+
+            const line = document.getElementById('current-time-line');
+            const scrollArea = document.getElementById('scroll-area');
+
+            if (hours >= scheduleStartHour && hours <= scheduleEndHour) {
+                const elapsedMinutes = ((hours - scheduleStartHour) * 60) + minutes;
+                const topPosition = elapsedMinutes * 2;
+
+                line.style.top = topPosition + 'px';
+                line.style.display = 'block';
+
+                // Automatically scroll so the line sits 25% down from the top of the container
+                // This keeps the "NOW" line in the upper portion of the screen
+                const offsetFromTop = scrollArea.clientHeight * 0.25;
+                const targetScrollPosition = Math.max(0, topPosition - offsetFromTop);
+
+                scrollArea.scrollTo({
+                    top: targetScrollPosition,
+                    behavior: 'smooth'
+                });
+
+            } else {
+                line.style.display = 'none';
+            }
+        }
+
+        // Run on load and every minute
+        updateTimeLine();
+        setInterval(updateTimeLine, 60000);
+    </script>
+</body>
+</html>

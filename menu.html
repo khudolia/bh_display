@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bauhäusle Summer Party - Drinks</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Rye&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #050505;
+            --gold: #e5ce9a;
+            --gold-dim: rgba(229, 206, 154, 0.2);
+            --accent-teal: #00b294;
+            --accent-purple: #7b1fa2;
+            --accent-orange: #ff5722;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            height: 100vh;
+            overflow: hidden; /* Absolutely no scrolling */
+            display: flex;
+            flex-direction: column;
+            padding: 30px 40px;
+            color: var(--gold);
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(0, 178, 148, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(123, 31, 162, 0.05) 0%, transparent 40%);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            flex-shrink: 0;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .header h1 {
+            font-family: 'Rye', serif;
+            font-size: 4.5rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin: 0;
+            line-height: 1.1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .pfand-banner {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 8px 25px;
+            background-color: rgba(255, 87, 34, 0.1);
+            border: 1px solid var(--accent-orange);
+            color: var(--accent-orange);
+            font-size: 1.3rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(255, 87, 34, 0.15);
+        }
+
+        /* 3-Column Grid Container */
+        .menu-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            align-content: stretch;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--gold);
+            outline: 1px solid var(--gold);
+            outline-offset: -10px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Menu Column Wrapper */
+        .menu-column {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            height: 100%;
+        }
+
+        /* Menu Sections */
+        .menu-section {
+            padding-left: 20px;
+            background-color: rgba(10, 10, 10, 0.8);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1; /* This stretches the section to evenly fill the vertical space */
+        }
+
+        .menu-items-wrapper {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            flex: 1;
+        }
+
+        /* Accent Colors */
+        .accent-purple { border-left: 4px solid var(--accent-purple); }
+        .accent-teal { border-left: 4px solid var(--accent-teal); }
+        .accent-orange { border-left: 4px solid var(--accent-orange); }
+
+        .section-title {
+            font-family: 'Rye', serif;
+            font-size: 2.2rem;
+            margin: 0 0 20px 0;
+            color: #fff;
+            letter-spacing: 2px;
+            border-bottom: 1px solid var(--gold-dim);
+            padding-bottom: 10px;
+        }
+
+        /* Menu Items */
+        .menu-item {
+            display: flex;
+            align-items: flex-end;
+            font-size: 1.5rem;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .item-name {
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .item-variants {
+            font-size: 1.1rem;
+            font-style: italic;
+            font-weight: 400;
+            opacity: 0.8;
+            margin-left: 10px;
+        }
+
+        /* Dotted line connecting name and price */
+        .price-leader {
+            flex-grow: 1;
+            border-bottom: 2px dotted var(--gold-dim);
+            margin: 0 15px;
+            position: relative;
+            top: -10px;
+            opacity: 0.5;
+        }
+
+        .item-price {
+            font-family: 'Rye', serif;
+            font-size: 1.5rem;
+            white-space: nowrap;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="subtitle">Bauhäusle Summer Party</div>
+        <h1>Drinks</h1>
+        <div class="pfand-banner">+ 1.00 € Pfand on all drinks</div>
+    </div>
+
+    <div class="menu-grid">
+
+        <div class="menu-column">
+            <div class="menu-section accent-purple">
+                <h2 class="section-title">Longdrinks</h2>
+
+                <div class="menu-items-wrapper">
+                    <div class="menu-item">
+                        <span class="item-name">Sekt Mate</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">4.00 €</span>
+                    </div>
+
+                    <div class="menu-item">
+                        <span class="item-name">Gin Tonic</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">4.00 €</span>
+                    </div>
+
+                    <div class="menu-item">
+                        <span class="item-variants"><s>Moscow</s></span>
+                        <span class="item-name">Kyiv mule</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">4.00 €</span>
+                    </div>
+
+                    <div class="menu-item">
+                        <span class="item-name">Whisky Cola</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">4.00 €</span>
+                    </div>
+
+                    <div class="menu-item">
+                        <span class="item-name">Brandy Cola</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">4.00 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-column">
+            <div class="menu-section accent-orange">
+                <h2 class="section-title">Specials</h2>
+
+                <div class="menu-items-wrapper">
+                    <div class="menu-item">
+                        <span class="item-name">Solero</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">4.00 €</span>
+                    </div>
+
+                    <div class="menu-item">
+                        <span class="item-name">Solero</span>
+                        <span class="item-variants">(Alkoholfrei)</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">3.00 €</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section accent-purple">
+                <h2 class="section-title">Shots</h2>
+
+                <div class="menu-items-wrapper">
+                    <div class="menu-item">
+                        <span class="item-name">Shots</span>
+                        <span class="item-variants">(Various)</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">1.00 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-column">
+            <div class="menu-section accent-teal">
+                <h2 class="section-title">Bier & Cider</h2>
+
+                <div class="menu-items-wrapper">
+                    <div class="menu-item">
+                        <span class="item-name">Bier</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">2.00 €</span>
+                    </div>
+
+                    <div class="menu-item">
+                        <span class="item-name">Cider</span>
+                        <span class="item-variants">Schwedisch</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">2.50 €</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section accent-teal">
+                <h2 class="section-title">Alkohol Frei</h2>
+
+                <div class="menu-items-wrapper">
+                    <div class="menu-item">
+                        <span class="item-name">Spezi</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">2.50 €</span>
+                    </div>
+
+                    <div class="menu-item">
+                        <span class="item-name">Limo</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">2.50 €</span>
+                    </div>
+
+                    <div class="menu-item">
+                        <span class="item-name">Mate</span>
+                        <div class="price-leader"></div>
+                        <span class="item-price">2.50 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>

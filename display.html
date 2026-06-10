@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Display Dashboard</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        .frame-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            z-index: 0;
+            pointer-events: none; /* Ignore hidden frames completely */
+        }
+
+        iframe.active {
+            opacity: 1;
+            z-index: 1;
+            pointer-events: auto; /* Allow clicks only on the visible frame */
+        }
+    </style>
+</head>
+<body>
+    <div class="frame-container">
+        <iframe id="frame-menu" src="menu.html"></iframe>
+        <iframe id="frame-lineup" src="lineup.html"></iframe>
+        <iframe id="frame-trains" src="http://localhost:5000"></iframe> </div>
+
+    <script>
+        const baseTime = 100;
+
+        const pages = [
+            { id: 'frame-menu', duration: 50 * baseTime },       // 50 seconds
+            { id: 'frame-lineup', duration: 30 * baseTime },     // 30 seconds
+            { id: 'frame-trains', duration: 20 * baseTime }      // 20 seconds
+        ];
+
+        function showPage(index) {
+            // 1. Forcibly strip the 'active' class from ALL iframes to clear the screen
+            pages.forEach(page => {
+                document.getElementById(page.id).classList.remove('active');
+            });
+
+            // 2. Add the 'active' class ONLY to the page that should be visible right now
+            const currentPage = pages[index];
+            document.getElementById(currentPage.id).classList.add('active');
+
+            // 3. Wait for the duration, then figure out the next page and loop
+            setTimeout(() => {
+                let nextIndex = (index + 1) % pages.length;
+                showPage(nextIndex);
+            }, currentPage.duration);
+        }
+
+        // Start the engine with the first page (index 0 = menu)
+        showPage(0);
+    </script>
+</body>
+</html>
